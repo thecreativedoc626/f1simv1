@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0c10" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="F1 Cockpit" />
+<title>F1 Cockpit — 2026 Onboard Simulator</title>
+</head>
+<body>
+<div id="app">
+  <div id="gl"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div id="hud-timing">
+      <div class="lapno"><span id="h-lap">LAP 1</span><span id="h-valid" class="badge hidden">DELETED</span></div>
+      <div class="cur" id="h-cur">0:00.000</div>
+      <div class="row"><span class="k">BEST</span><span id="h-best" class="purple">-:--.---</span></div>
+      <div class="row"><span class="k">LAST</span><span id="h-last">-:--.---</span></div>
+      <div id="h-delta" class="delta">+0.00</div>
+      <div id="h-sectors" class="sectors"><i></i><i></i><i></i></div>
+    </div>
+    <canvas id="hud-map" width="220" height="220"></canvas>
+    <div id="hud-lights" class="hidden"><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="hud-msg"></div>
+    <div id="hud-radio" class="hidden"><div class="rt"><span class="dot"></span><span id="r-team">TEAM RADIO</span></div><div id="r-text"></div></div>
+    <div id="hud-mini">
+      <div class="g" id="m-gear">N</div>
+      <div class="s"><span id="m-speed">0</span><small>KM/H</small></div>
+      <div class="bars"><div class="bar thr"><i id="m-thr"></i></div><div class="bar brk"><i id="m-brk"></i></div></div>
+    </div>
+    <div id="hud-hint"></div>
+    <div id="hud-recover" class="hidden">Stuck? Press <b>Backspace</b> / <b>R3</b> (or tap here) to recover</div>
+  </div>
+
+  <!-- ================= TOUCH ================= -->
+  <div id="touch" class="hidden">
+    <div id="t-steer"><div class="track"><div class="knob" id="t-knob"></div></div><span class="lbl">DRAG TO STEER</span></div>
+    <button id="t-down" class="paddle">−</button>
+    <button id="t-up" class="paddle">+</button>
+    <div id="t-pedals">
+      <div class="tbtns"><button data-act="overtake" class="ot">OT</button><button data-act="aero" class="aero">AERO</button><button data-act="limiter">PL</button></div>
+      <div class="pedals"><div id="t-brake" class="pedal brake"><span>BRAKE</span></div><div id="t-thr" class="pedal thr"><span>THROTTLE</span></div></div>
+    </div>
+    <button id="t-pause">II</button>
+  </div>
+
+  <!-- ================= MAIN MENU ================= -->
+  <div id="menu" class="screen">
+    <div class="menu-panel">
+      <div class="brand">
+        <div class="logo">F1 <span>COCKPIT</span></div>
+        <div class="sub">2026 SPEC ONBOARD SIMULATOR · CIRCUIT VELOCE · 5.34 KM</div>
+      </div>
+      <div class="section-title">SELECT TEAM</div>
+      <div id="teams" class="teams"></div>
+      <div class="row2">
+        <div>
+          <div class="section-title">TYRE COMPOUND</div>
+          <div id="compounds" class="chips">
+            <button data-c="S" class="chip soft">SOFT</button>
+            <button data-c="M" class="chip medium">MEDIUM</button>
+            <button data-c="H" class="chip hard">HARD</button>
+          </div>
+        </div>
+        <div class="teaminfo" id="teaminfo"></div>
+      </div>
+      <div class="actions">
+        <button id="btn-start" class="primary">START SESSION</button>
+        <button id="btn-controls">CONTROLS</button>
+        <button id="btn-settings">SETTINGS</button>
+        <button id="btn-fs" class="icon" title="Fullscreen">⛶</button>
+      </div>
+      <div class="foot" id="menu-foot"></div>
+    </div>
+  </div>
+
+  <!-- ================= PAUSE ================= -->
+  <div id="pause" class="screen hidden">
+    <div class="center-panel">
+      <div class="logo small">PAUSED</div>
+      <button id="p-resume" class="primary">RESUME</button>
+      <button id="p-restart">RESTART SESSION</button>
+      <button id="p-recover">RECOVER CAR</button>
+      <button id="p-controls">CONTROLS</button>
+      <button id="p-settings">SETTINGS</button>
+      <button id="p-quit">QUIT TO MENU</button>
+    </div>
+  </div>
+
+  <!-- ================= CONTROLS ================= -->
+  <div id="controls" class="screen hidden">
+    <div class="wide-panel">
+      <div class="phead"><div class="logo small">CONTROLS</div><button class="close" data-close>✕</button></div>
+      <div class="tabs"><button data-tab="pad" class="active">CONTROLLER</button><button data-tab="kb">KEYBOARD</button><button data-tab="touch">TOUCHSCREEN</button></div>
+      <div class="tab" id="tab-pad">
+        <div class="padstatus" id="padstatus">No controller detected — connect your EvoFox One S (XInput/PC mode) and press any button.</div>
+        <div class="padwrap"><svg id="padsvg" viewBox="0 0 900 400"></svg></div>
+        <div class="live">
+          <div><span>STEER</span><div class="lbar center"><i id="lv-steer"></i></div></div>
+          <div><span>THROTTLE</span><div class="lbar"><i id="lv-thr" class="g"></i></div></div>
+          <div><span>BRAKE</span><div class="lbar"><i id="lv-brk" class="r"></i></div></div>
+        </div>
+        <div class="maptable" id="maptable"></div>
+        <div class="padopts">
+          <label>Deadzone <input type="range" id="o-dz" min="0" max="0.25" step="0.01"></label>
+          <label>Steering linearity <input type="range" id="o-gamma" min="1" max="2.5" step="0.05"></label>
+          <label><input type="checkbox" id="o-invert"> Invert steering</label>
+          <button id="pad-reset">RESET TO EVOFOX DEFAULTS</button>
+        </div>
+        <div class="note">EvoFox One S tip: use the controller's <b>PC / X-input mode</b> (2.4 GHz dongle or USB). It reports as a standard Xbox-layout pad; triggers are analog throttle/brake. If your pad is in Android/D-input mode, use <b>Rebind</b> to map each control.</div>
+      </div>
+      <div class="tab hidden" id="tab-kb"><div class="kbgrid" id="kbgrid"></div></div>
+      <div class="tab hidden" id="tab-touch">
+        <div class="touchhelp">
+          <div><b>Left side</b> — drag left/right anywhere to steer (or enable <i>Tilt steering</i> in Settings).</div>
+          <div><b>Right side</b> — BRAKE and THROTTLE pedals (hold).</div>
+          <div><b>− / +</b> paddles at the top corners shift gears.</div>
+          <div><b>OT · AERO · PL</b> quick buttons above the pedals.</div>
+          <div><b>Tap the steering wheel itself</b> — every button and rotary on the 3D wheel is live (RADIO, AERO, PL, N, OT, BOX, MARK, PAGE, DRINK, BBAL/DIFF/STRAT/RECH rotaries).</div>
+          <div>Play in landscape &amp; fullscreen for the best experience.</div>
+        </div>
+      </div>
+    </div>
+    <div id="capture" class="hidden"><div class="cbox"><div id="cap-title">Press a button…</div><div class="sub">Press the button / pull the trigger / move the stick you want to use</div><button id="cap-cancel">CANCEL</button></div></div>
+  </div>
+
+  <!-- ================= SETTINGS ================= -->
+  <div id="settings" class="screen hidden">
+    <div class="wide-panel narrow">
+      <div class="phead"><div class="logo small">SETTINGS</div><button class="close" data-close>✕</button></div>
+      <div class="sgrid">
+        <div class="sgroup"><div class="section-title">DRIVING ASSISTS</div>
+          <label>Steering assist <input type="range" id="s-steer" min="0" max="1" step="0.05"><em id="s-steer-v"></em></label>
+          <label><input type="checkbox" id="s-stab"> Stability assist</label>
+          <label><input type="checkbox" id="s-tc"> Traction control</label>
+          <label><input type="checkbox" id="s-abs"> Anti-lock brakes</label>
+          <label><input type="checkbox" id="s-auto"> Automatic gearbox</label>
+          <div class="hint">Real 2026 cars have none of these — switch them off for full simulation.</div>
+        </div>
+        <div class="sgroup"><div class="section-title">VIEW &amp; FEEL</div>
+          <label>Field of view <input type="range" id="s-fov" min="50" max="95" step="1"><em id="s-fov-v"></em></label>
+          <label>Head movement <input type="range" id="s-head" min="0" max="2" step="0.1"><em id="s-head-v"></em></label>
+          <label>Camera shake <input type="range" id="s-shake" min="0" max="2" step="0.1"><em id="s-shake-v"></em></label>
+          <label>Graphics <select id="s-quality"><option value="low">Low (phones)</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+          <label><input type="checkbox" id="s-hud"> Show mini HUD (gear/speed)</label>
+          <label><input type="checkbox" id="s-map"> Show track map</label>
+        </div>
+        <div class="sgroup"><div class="section-title">AUDIO &amp; HAPTICS</div>
+          <label>Master volume <input type="range" id="s-vol" min="0" max="1" step="0.05"><em id="s-vol-v"></em></label>
+          <label><input type="checkbox" id="s-voice"> Engineer voice (team radio)</label>
+          <label><input type="checkbox" id="s-rumble"> Controller rumble / phone vibration</label>
+        </div>
+        <div class="sgroup"><div class="section-title">TOUCHSCREEN</div>
+          <label><input type="checkbox" id="s-touch"> Show touch controls</label>
+          <label><input type="checkbox" id="s-tilt"> Tilt steering (gyro)</label>
+          <label>Touch steer sensitivity <input type="range" id="s-tsens" min="0.5" max="2" step="0.1"><em id="s-tsens-v"></em></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading"><div class="logo">F1 <span>COCKPIT</span></div><div class="ld">BUILDING CIRCUIT…</div></div>
+  <div id="rotate-hint">Rotate your phone to landscape ↻</div>
+</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

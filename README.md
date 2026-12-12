@@ -9,14 +9,17 @@ Fan-made, for personal use only. Not affiliated with Formula 1 or any team.
 
 ## Play on iPad (GitHub Pages)
 
-1. Create a new repository on GitHub and upload **all** files and folders from this project
-   (including the hidden `.github` folder).
-2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Open the **Actions** tab and wait for “Deploy to GitHub Pages” to finish (about 1 minute).
-   (If it ran before Pages was enabled, click it and choose **Re-run all jobs**.)
-4. Open `https://<your-username>.github.io/<repo-name>/` in Safari on the iPad.
-5. Tap **Share → Add to Home Screen**, then launch **F1 Cockpit** from the Home Screen —
+The repo root `index.html` is the **ready-built game** (one self-contained file), so no build step is needed.
+
+1. Upload **all** files and folders from this project to your GitHub repository
+   (`index.html`, `pwa/`, `src/`, `.github/`, …).
+2. In the repo: **Settings → Pages**. Either option works:
+   - **Deploy from a branch** → Branch `main`, folder `/ (root)` → Save, or
+   - **GitHub Actions** (rebuilds automatically from `src/` on every push).
+3. Wait ~1 minute, then open `https://<your-username>.github.io/<repo-name>/` in Safari.
+4. Tap **Share → Add to Home Screen**, then launch **F1 Cockpit** from the Home Screen —
    it runs full-screen in landscape like an app.
+5. If you still see an old/plain-text page, reload once (pull down to refresh) — Safari may cache it.
 
 iPad tips
 - Turn **off Silent Mode** (or raise the volume) — iPadOS mutes web audio in silent mode.
@@ -49,8 +52,8 @@ Every button and rotary on the 3D steering wheel can also be clicked / tapped.
 
 ```bash
 npm install
-npm run dev      # local dev server
-npm run build    # single-file build in dist/
+npm run dev      # local dev server (opens game.html — the source entry)
+npm run release  # build + copy the single-file game to ./index.html (commit this)
 ```
 
 Built with Vite, TypeScript and three.js. All textures and sounds are generated in code —
